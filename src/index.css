@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", Impact, sans-serif;
+}
+
+html, body { background: #05070a; color: #f4f4f5; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+button { -webkit-touch-callout: none; touch-action: manipulation; cursor: pointer; }
+.page:where(.\!p-0) { padding: 0; }
+
+/* Phones are played sideways: cover the app while held upright. */
+.rotate-gate { display: none; }
+@media (orientation: portrait) and (pointer: coarse) {
+  .rotate-gate { display: flex; }
+}
+.rotate-phone { animation: rotate-hint 2s ease-in-out infinite; }
+@keyframes rotate-hint { 0%, 20% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+
+@layer components {
+  .page {
+    @apply min-h-dvh;
+    padding: max(0.75rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
+  }
+  .safe-x { padding-left: max(0.75rem, env(safe-area-inset-left)); padding-right: max(0.75rem, env(safe-area-inset-right)); }
+  .safe-pad { padding: 0.75rem max(0.75rem, env(safe-area-inset-right)) 0.75rem max(0.75rem, env(safe-area-inset-left)); }
+  .hud-safe {
+    @apply pointer-events-none absolute;
+    top: max(0.4rem, env(safe-area-inset-top));
+    right: max(0.6rem, env(safe-area-inset-right));
+    bottom: max(0.4rem, env(safe-area-inset-bottom));
+    left: max(0.6rem, env(safe-area-inset-left));
+  }
+  .hud-safe button { pointer-events: auto; }
+  .panel { @apply rounded-lg border border-white/10 bg-zinc-900/85; }
+  .input { @apply w-full rounded border border-white/15 bg-black/60 px-3 py-2 text-base text-white outline-none focus:border-amber-400; }
+  .btn-primary { @apply rounded bg-gradient-to-b from-amber-300 to-orange-500 px-4 py-2 font-black tracking-wider text-black transition hover:brightness-110 disabled:opacity-50; }
+  .btn-ghost { @apply rounded border border-white/20 bg-black/40 px-3 py-2 text-sm text-white hover:border-white/50; }
+
+  .hud-mini { @apply rounded bg-black/55 px-2.5 py-1.5 text-[10px] font-bold tracking-wider; }
+  .hud-round { @apply flex h-13 w-13 flex-col items-center justify-center rounded-full border border-white/35 bg-black/50 text-lg leading-none backdrop-blur-sm active:scale-90; }
+  .hud-round small { @apply mt-0.5 text-[7.5px] font-bold tracking-wide; }
+  .fire-btn { @apply h-22 w-22 rounded-full border-4 border-white/60 bg-gradient-to-b from-orange-400/90 to-red-600/90 text-sm font-black shadow-[0_0_24px_rgba(249,115,22,.6)] active:scale-90; }
+  .hud-slot { @apply min-w-0 rounded border border-white/25 bg-black/55 px-1 py-0.5 text-left; }
+  .hud-slot-on { @apply border-2 border-amber-300 bg-amber-900/80; }
+}
+
+.recon-ready { border-color: #fb923c; animation: pulse-ring 1s infinite; }
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(251, 146, 60, 0.8); }
+  100% { box-shadow: 0 0 0 14px rgba(251, 146, 60, 0); }
+}
+
+.crosshair {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  transform: translate(-50%, -50%);
+  background:
+    linear-gradient(#fff, #fff) left center / 10px 2px,
+    linear-gradient(#fff, #fff) right center / 10px 2px,
+    linear-gradient(#fff, #fff) center top / 2px 10px,
+    linear-gradient(#fff, #fff) center bottom / 2px 10px,
+    radial-gradient(circle, #ff3b3b 2px, transparent 3px);
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 2px #000);
+}
+.crosshair-melee { background: radial-gradient(circle, transparent 9px, #fff 10px, transparent 12px); }
+
+.hitmarker {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background:
+    linear-gradient(#fff, #fff) left center / 9px 3px,
+    linear-gradient(#fff, #fff) right center / 9px 3px,
+    linear-gradient(#fff, #fff) center top / 3px 9px,
+    linear-gradient(#fff, #fff) center bottom / 3px 9px;
+  background-repeat: no-repeat;
+}
+.hitmarker-head { filter: drop-shadow(0 0 4px red) sepia(1) saturate(20) hue-rotate(-50deg); }
+.dmg { color: #fde047; text-shadow: 0 1px 3px #000; animation: rise 0.5s forwards; }
+@keyframes rise { to { transform: translateY(-22px); opacity: 0.2; } }
+
+.hurt { box-shadow: inset 0 0 120px 40px rgba(180, 0, 0, 0.85); animation: fade 0.9s forwards; }
+.lowhp { box-shadow: inset 0 0 90px 20px rgba(160, 0, 0, 0.6); animation: beat 1s infinite alternate; }
+@keyframes fade { to { opacity: 0; } }
+@keyframes beat { to { opacity: 0.35; } }
+
+.scope {
+  background:
+    linear-gradient(#000, #000) center / 100% 1px no-repeat,
+    linear-gradient(#000, #000) center / 1px 100% no-repeat,
+    radial-gradient(circle at center, transparent 0, transparent 34vmin, #111 34.6vmin, #000 36vmin);
+}
+
+.hud-chip {
+  @apply w-full rounded border border-white/25 bg-black/60 px-1.5 py-1 text-left text-[10px] font-bold text-amber-200 active:bg-amber-400/30;
+}

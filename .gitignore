@@ -1,0 +1,8 @@
+node_modules/
+dist/
+certs/
+.node/
+.cache/
+public/ai/
+public/ort/
+*.part
